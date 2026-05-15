@@ -1,0 +1,90 @@
+### 기본 URL
+@baseUrl = http://localhost:8081
+
+###
+# 1. 회원가입
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "userId": "testuser",
+  "email": "testuser@example.com",
+  "password": "password123"
+}
+
+###
+# 1.1 회원가입 1
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "userId": "testuser1",
+  "email": "testuser1@example.com",
+  "password": "password123"
+}
+
+###
+# 2. 회원가입 - 중복 ID
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "userId": "testuser",
+  "email": "other@example.com",
+  "password": "password123"
+}
+
+###
+# 3. 회원가입 - 유효성 검사 실패 (이메일 형식 오류)
+POST {{baseUrl}}/users
+Content-Type: application/json
+
+{
+  "userId": "baduser",
+  "email": "not-an-email",
+  "password": "password123"
+}
+
+###
+# 4. 전체 사용자 조회
+GET {{baseUrl}}/users
+
+###
+# 5. 단건 사용자 조회
+GET {{baseUrl}}/users/testuser
+
+###
+# 6. 단건 사용자 조회
+GET {{baseUrl}}/users/nonexistent
+
+###
+# 7. 로그인
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "userId": "testuser",
+  "password": "password123"
+}
+
+###
+# 8. 로그인 - 잘못된 비밀번호
+POST {{baseUrl}}/users/login
+Content-Type: application/json
+
+{
+  "userId": "testuser",
+  "password": "wrongpassword"
+}
+
+###
+# 9. 상태 변경 - DORMANT (휴면)
+PUT {{baseUrl}}/users/testuser/status?status=DORMANT
+
+###
+# 10. 상태 변경 - WITHDRAWN (탈퇴)
+PUT {{baseUrl}}/users/testuser/status?status=WITHDRAWN
+
+###
+# 11. 상태 변경 - ACTIVATE (재활성화)
+PUT {{baseUrl}}/users/testuser/status?status=ACTIVATE
