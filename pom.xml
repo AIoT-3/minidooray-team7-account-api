@@ -90,6 +90,13 @@
             <artifactId>spring-security-test</artifactId>
         </dependency>
 
+        <!-- WebMvc Test (WebMvcTest 슬라이스) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- swagger -->
         <dependency>
             <groupId>org.springdoc</groupId>

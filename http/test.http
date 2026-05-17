@@ -24,7 +24,11 @@ Content-Type: application/json
 }
 
 ###
-# 2. 회원가입 - 중복 ID
+# 2. 회원가입 - 중복 ID → 409 CONFLICT (UserAlreadyExistsException)
+# {
+#   "status": 409,
+#   "message": "이미 존재하는 아이디: testuser"
+# }
 POST {{baseUrl}}/users
 Content-Type: application/json
 
@@ -35,7 +39,11 @@ Content-Type: application/json
 }
 
 ###
-# 3. 회원가입 - 유효성 검사 실패 (이메일 형식 오류)
+# 3. 회원가입 - 유효성 검사 실패 (이메일 형식 오류) → 400 BAD_REQUEST (MethodArgumentNotValidException)
+# {
+#   "status": 400,
+#   "message": "email: must be a well-formed email address"
+# }
 POST {{baseUrl}}/users
 Content-Type: application/json
 
@@ -54,7 +62,11 @@ GET {{baseUrl}}/users
 GET {{baseUrl}}/users/testuser
 
 ###
-# 6. 단건 사용자 조회
+# 6. 단건 사용자 조회 - 존재하지 않는 ID → 404 NOT_FOUND (UserNotFoundException)
+# {
+#   "status": 404,
+#   "message": "존재하지 않는 사용자: nonexistent"
+# }
 GET {{baseUrl}}/users/nonexistent
 
 ###
@@ -68,7 +80,11 @@ Content-Type: application/json
 }
 
 ###
-# 8. 로그인 - 잘못된 비밀번호
+# 8. 로그인 - 잘못된 비밀번호 → 401 UNAUTHORIZED (IllegalArgumentException)
+# {
+#   "status": 401,
+#   "message": "비밀번호가 틀림"
+# }
 POST {{baseUrl}}/users/login
 Content-Type: application/json
 
