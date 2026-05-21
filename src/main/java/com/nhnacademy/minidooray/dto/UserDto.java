@@ -27,7 +27,7 @@ public class UserDto {
             String password
     ) {}
 
-    public record Response(
+    public record Response( // 각 응답별로 response 생성
             Long id,
             String userId,
             String email,

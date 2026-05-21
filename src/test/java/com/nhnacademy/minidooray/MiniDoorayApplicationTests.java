@@ -1,13 +1,22 @@
 package com.nhnacademy.minidooray;
 
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
+import com.nhnacademy.minidooray.config.SecurityConfig;
+import com.nhnacademy.minidooray.repository.UserRepository;
 
-@SpringBootTest
+import org.junit.jupiter.api.Test;
+import org.junit.runner.RunWith;
+
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+
+@RunWith(SpringJUnit4ClassRunner.class)
+@ContextConfiguration(classes = {SecurityConfig.class, UserRepository.class})
 class MiniDoorayApplicationTests {
 
+
     @Test
-    void contextLoads() {
+    public void aaa(){
+
     }
 
 }

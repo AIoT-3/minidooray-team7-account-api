@@ -9,8 +9,14 @@ public interface UserService {
     // 회원가입
     UserDto.Response register(UserDto.RegisterRequest request);
 
-    //단건 조회
+    //단건 조회 - userId
     UserDto.Response getUser(String userId);
+
+    //단건 조회 - Id
+    UserDto.Response getUserById(long id);
+
+    //단건 조회 - email
+    UserDto.Response getUserByEmail(String email);
 
     //전체 조회
     List<UserDto.Response> getUsers();

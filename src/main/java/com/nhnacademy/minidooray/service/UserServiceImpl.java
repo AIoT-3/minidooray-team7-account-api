@@ -24,11 +24,11 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserDto.Response register(UserDto.RegisterRequest request) {
-        if (userRepository.existsByUserId(request.userId())) {
-            throw new UserAlreadyExistsException("이미 존재하는 아이디: " + request.userId());
+        if (userRepository.existsByUserId(request.userId())) { // exception 안에서 문자열, format쓰기
+            throw new UserAlreadyExistsException(request.userId());
         }
         if (userRepository.existsByEmail(request.email())) {
-            throw new UserAlreadyExistsException("이미 존재하는 이메일: " + request.email());
+            throw new UserAlreadyExistsException(request.email());
         }
 
         User user = User.builder()
@@ -45,7 +45,21 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto.Response getUser(String userId) {
         User user = userRepository.findByUserId(userId)
-                .orElseThrow(() -> new UserNotFoundException("존재하지 않는 사용자: " + userId));
+                .orElseThrow(() -> new UserNotFoundException(userId));
+        return toResponse(user);
+    }
+
+    @Override
+    public UserDto.Response getUserById(long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(String.valueOf(id)));
+        return toResponse(user);
+    }
+
+    @Override
+    public UserDto.Response getUserByEmail(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(email));
         return toResponse(user);
     }
 
@@ -58,9 +72,10 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserDto.Response updateStatus(String userId, UserStatus status) {
         User user = userRepository.findByUserId(userId)
-                .orElseThrow(() -> new UserNotFoundException("존재하지 않는 사용자: " + userId));
+                .orElseThrow(() -> new UserNotFoundException(userId));
         user.changeStatus(status);
         return toResponse(user);
     }
@@ -68,7 +83,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto.Response login(UserDto.LoginRequest request) {
         User user = userRepository.findByUserId(request.userId())
-                .orElseThrow(() -> new UserNotFoundException("존재하지 않는 사용자"));
+                .orElseThrow(() -> new UserNotFoundException(request.userId()));
 
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
             throw new IllegalArgumentException("비밀번호가 틀림");

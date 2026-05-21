@@ -27,10 +27,22 @@ public class UserController { // http://localhost:8081/swagger-ui/index.html
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(request));
     }
 
-    //단건 조회
+    //단건 조회 - userId
     @GetMapping("/{user-id}")
     public ResponseEntity<UserDto.Response> getUser(@PathVariable("user-id") String userId) {
         return ResponseEntity.ok(userService.getUser(userId));
+    }
+
+    //단건 조회 - id
+    @GetMapping("/pk/{id}")
+    public ResponseEntity<UserDto.Response> getUserById(@PathVariable long id) {
+        return ResponseEntity.ok(userService.getUserById(id));
+    }
+
+    //단건 조회 - email
+    @GetMapping("/email/{email}")
+    public ResponseEntity<UserDto.Response> getUserByEmail(@PathVariable String email) {
+        return ResponseEntity.ok(userService.getUserByEmail(email));
     }
 
     //전체 조회
@@ -40,7 +52,7 @@ public class UserController { // http://localhost:8081/swagger-ui/index.html
     }
 
     //상태 변경
-    @PutMapping("/{user-id}/status")
+    @PutMapping("/{user-id}/status") // 그냥 status면 모호함
     public ResponseEntity<UserDto.Response> updateStatus(
             @PathVariable("user-id") String userId,
             @RequestParam UserStatus status) {
@@ -48,8 +60,10 @@ public class UserController { // http://localhost:8081/swagger-ui/index.html
     }
 
     //로그인 검증
-    @PostMapping("/login")
+    @PostMapping("/login") // 인증쪽으로는 따로 만들어도 좋을거 같다
     public ResponseEntity<UserDto.Response> login(@Valid @RequestBody UserDto.LoginRequest request) {
         return ResponseEntity.ok(userService.login(request));
     }
+
+
 }

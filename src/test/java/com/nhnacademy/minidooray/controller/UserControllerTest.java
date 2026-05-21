@@ -6,6 +6,7 @@ import com.nhnacademy.minidooray.exception.UserNotFoundException;
 import com.nhnacademy.minidooray.service.UserService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestTemplate;
 import org.springframework.http.MediaType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -57,7 +58,7 @@ class UserControllerTest {
     }
 
     @Test
-    @DisplayName("단건 조회 성공 - 200")
+    @DisplayName("userId 단건 조회 성공 - 200")
     void getUser_success() throws Exception {
         given(userService.getUser("testuser")).willReturn(makeResponse());
 
@@ -67,14 +68,15 @@ class UserControllerTest {
     }
 
     @Test
-    @DisplayName("단건 조회 실패 - 404")
+    @DisplayName("userId 단건 조회 실패 - 404")
     void getUser_notFound() throws Exception {
         given(userService.getUser("unknown"))
-                .willThrow(new UserNotFoundException("존재하지 않는 사용자입니다."));
+                .willThrow(new UserNotFoundException("none"));
 
         mockMvc.perform(get("/users/{user-id}", "unknown"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("존재하지 않는 사용자입니다."));
+                .andExpect(jsonPath("$.message")
+                        .value("존재하지 않는 사용자 정보: none"));
     }
 
     @Test
@@ -112,5 +114,51 @@ class UserControllerTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId").value("testuser"));
+    }
+
+    @Test
+    @DisplayName("email 단건 조회 성공 - 200")
+    void getUserByEmail_success() throws Exception {
+        given(userService.getUserByEmail("test@test.com")).willReturn(makeResponse());
+
+        mockMvc.perform(get("/users/email/{email}", "test@test.com"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("test@test.com"));
+    }
+
+    @Test
+    @DisplayName("email 단건 조회 실패 - 404")
+    void getUserByEmail_fail() throws Exception {
+        given(userService.getUserByEmail("none@none.com"))
+                .willThrow(new UserNotFoundException("none@none.com"));
+
+        mockMvc.perform(get("/users/email/{email}", "none@none.com"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message")
+                        .value("존재하지 않는 사용자 정보: none@none.com"));
+
+
+    }
+
+    @Test
+    @DisplayName("id 단건 조회 성공 - 200")
+    void getUserById_success() throws Exception {
+        given(userService.getUserById(1L)).willReturn(makeResponse());
+
+        mockMvc.perform(get("/users/pk/{id}", 1L))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1L));
+    }
+
+    @Test
+    @DisplayName("id 단건 조회 실패 - 404")
+    void getUserById() throws Exception {
+        given(userService.getUserById(999L)).willThrow(
+                new UserNotFoundException(String.valueOf(999L)));
+
+        mockMvc.perform(get("/users/pk/{id}", 999L))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message")
+                        .value("존재하지 않는 사용자 정보: 999"));
     }
 }

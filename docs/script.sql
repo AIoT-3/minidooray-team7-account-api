@@ -10,10 +10,6 @@ SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,N
 -- -----------------------------------------------------
 -- Schema mydb
 -- -----------------------------------------------------
-
--- -----------------------------------------------------
--- Schema mydb
--- -----------------------------------------------------
 CREATE SCHEMA IF NOT EXISTS `mydb` DEFAULT CHARACTER SET utf8 ;
 USE `mydb` ;
 
@@ -33,8 +29,8 @@ CREATE TABLE IF NOT EXISTS `mydb`.`projects` (
 -- Table `mydb`.`users`
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `mydb`.`users` (
-                                              `id` BIGINT NOT NULL AUTO_INCREMENT,
-                                              `email` VARCHAR(200) NOT NULL,
+    `id` BIGINT NOT NULL AUTO_INCREMENT,
+    `email` VARCHAR(200) NOT NULL,
     `user_id` VARCHAR(200) NOT NULL,
     `password` VARCHAR(200) NOT NULL,
     `status`     ENUM('ACTIVE','DORMANT','WITHDRAWN') NOT NULL DEFAULT 'ACTIVE', -- 상태 추가
