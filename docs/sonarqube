@@ -1,0 +1,5 @@
+mvn clean verify sonar:sonar \
+  -Dsonar.projectKey=nhn-account-api \
+  -Dsonar.projectName='nhn-account-api' \
+  -Dsonar.host.url=http://s4.java21.net:9000 \
+  -Dsonar.token=sqp_79f74873d2131cae6ab4fc9a137f17642b1df3d4

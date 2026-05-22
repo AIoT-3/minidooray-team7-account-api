@@ -2,6 +2,7 @@ package com.nhnacademy.minidooray.controller;
 
 import com.nhnacademy.minidooray.dto.UserDto;
 import com.nhnacademy.minidooray.entity.UserStatus;
+import com.nhnacademy.minidooray.exception.UserAlreadyExistsException;
 import com.nhnacademy.minidooray.exception.UserNotFoundException;
 import com.nhnacademy.minidooray.service.UserService;
 import org.junit.jupiter.api.DisplayName;
@@ -160,5 +161,72 @@ class UserControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message")
                         .value("존재하지 않는 사용자 정보: 999"));
+    }
+
+    @Test
+    @DisplayName("회원가입 실패 - 중복 사용자 - 409")
+    void register_fail_duplicateUser() throws Exception {
+        UserDto.RegisterRequest request =
+                new UserDto.RegisterRequest("testuser", "test@test.com", "password123");
+
+        given(userService.register(any()))
+                .willThrow(new UserAlreadyExistsException("testuser"));
+
+        mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409));
+    }
+
+    @Test
+    @DisplayName("회원가입 실패 - 유효성 검증 실패 - 400")
+    void register_fail_invalidInput() throws Exception {
+        UserDto.RegisterRequest request =
+                new UserDto.RegisterRequest("", "test@test.com", "password123");
+
+        mockMvc.perform(post("/users")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
+    @DisplayName("로그인 실패 - 비밀번호 불일치 - 401")
+    void login_fail_wrongPassword() throws Exception {
+        UserDto.LoginRequest request = new UserDto.LoginRequest("testuser", "wrongPassword");
+
+        given(userService.login(any()))
+                .willThrow(new IllegalArgumentException("비밀번호가 틀림"));
+
+        mockMvc.perform(post("/users/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    @DisplayName("상태 변경 실패 - 존재하지 않는 사용자 - 404")
+    void updateStatus_fail_notFound() throws Exception {
+        given(userService.updateStatus(anyString(), any()))
+                .willThrow(new UserNotFoundException("unknown"));
+
+        mockMvc.perform(put("/users/{user-id}/status", "unknown")
+                        .param("status", "DORMANT"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    @DisplayName("서버 내부 오류 - 500")
+    void handleException_internalServerError() throws Exception {
+        given(userService.getUsers())
+                .willThrow(new RuntimeException("예상치 못한 오류"));
+
+        mockMvc.perform(get("/users"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.status").value(500));
     }
 }

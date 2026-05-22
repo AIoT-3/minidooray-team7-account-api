@@ -88,7 +88,7 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("단건 조회 성공")
+    @DisplayName("단건 조회 성공 - getUser")
     void getUser_success() {
         given(userRepository.findByUserId("testUser")).willReturn(Optional.of(makeUser()));
 
@@ -98,7 +98,7 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("단건 조회 실패 - 존재하지 않는 사용자")
+    @DisplayName("단건 조회 실패 - 존재하지 않는 사용자 - getUser")
     void getUser_fail_notFound() {
         given(userRepository.findByUserId("unknown")).willReturn(Optional.empty());
 
@@ -149,5 +149,63 @@ class UserServiceTest {
 
         assertThatThrownBy(() -> userService.login(request))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("로그인 실패 - 존재하지 않는 사용자")
+    void login_fail_notFound() {
+        UserDto.LoginRequest request = new UserDto.LoginRequest("unknown", "password123");
+
+        given(userRepository.findByUserId("unknown")).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.login(request))
+                .isInstanceOf(UserNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("id로 단건 조회 성공")
+    void getUserById_success() {
+        given(userRepository.findById(1L)).willReturn(Optional.of(makeUser()));
+
+        UserDto.Response response = userService.getUserById(1L);
+
+        assertThat(response.userId()).isEqualTo("testUser");
+    }
+
+    @Test
+    @DisplayName("id로 단건 조회 실패 - 존재하지 않는 사용자")
+    void getUserById_fail_notFound() {
+        given(userRepository.findById(999L)).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.getUserById(999L))
+                .isInstanceOf(UserNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("email로 단건 조회 성공")
+    void getUserByEmail_success() {
+        given(userRepository.findByEmail("test@test.com")).willReturn(Optional.of(makeUser()));
+
+        UserDto.Response response = userService.getUserByEmail("test@test.com");
+
+        assertThat(response.email()).isEqualTo("test@test.com");
+    }
+
+    @Test
+    @DisplayName("email로 단건 조회 실패 - 존재하지 않는 사용자")
+    void getUserByEmail_fail_notFound() {
+        given(userRepository.findByEmail("unknown@test.com")).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.getUserByEmail("unknown@test.com"))
+                .isInstanceOf(UserNotFoundException.class);
+    }
+
+    @Test
+    @DisplayName("상태 변경 실패 - 존재하지 않는 사용자")
+    void updateStatus_fail_notFound() {
+        given(userRepository.findByUserId("unknown")).willReturn(Optional.empty());
+
+        assertThatThrownBy(() -> userService.updateStatus("unknown", UserStatus.DORMANT))
+                .isInstanceOf(UserNotFoundException.class);
     }
 }

@@ -34,11 +34,6 @@ public class User {
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
-    //비밀번호 변경
-    public void changePassword(String encodedPassword) {
-        this.password = encodedPassword;
-    }
-
     //상태 변경 (가입 -> 휴먼 -> 탈퇴)
     public void changeStatus(UserStatus status) {
         this.status = status;
